@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manarah Pre & Primary School - Online Results Portal</title>
+  <style>
+    :root {
+      --primary: #1a4d2e;
+      --secondary: #f4f7f5;
+      --border: #d1d9d4;
+      --text: #222222;
+      --danger: #c0392b;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--secondary);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 850px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .header {
+      text-align: center;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 15px;
+      margin-bottom: 25px;
+    }
+    .emblem-placeholder {
+      width: 70px;
+      height: 70px;
+      border: 2px dashed var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: bold;
+    }
+    h1 {
+      margin: 0;
+      color: var(--primary);
+      font-size: 24px;
+      text-transform: uppercase;
+    }
+    .subtitle {
+      margin: 5px 0 0;
+      color: #555;
+      font-size: 15px;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 25px;
+    }
+    input[type="number"] {
+      padding: 12px 15px;
+      font-size: 16px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      width: 240px;
+    }
+    button {
+      padding: 12px 22px;
+      font-size: 16px;
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      background-color: #133821;
+    }
+    .btn-print {
+      background-color: #2c3e50;
+      margin-top: 20px;
+    }
+    .error {
+      text-align: center;
+      color: var(--danger);
+      font-weight: bold;
+      display: none;
+      margin-bottom: 15px;
+    }
+    #report-card {
+      display: none;
+      border: 1px solid var(--border);
+      padding: 25px;
+      border-radius: 8px;
+    }
+    .student-info {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: var(--secondary);
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+    .female { color: var(--danger); font-weight: bold; }
+    .male { color: #000000; font-weight: bold; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .fail-row {
+      background-color: #fdecea;
+      color: var(--danger);
+      font-weight: bold;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .summary-card {
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 6px;
+      background: #fafafa;
+    }
+    .summary-card strong {
+      display: block;
+      font-size: 18px;
+      color: var(--primary);
+    }
+    .comment-box {
+      padding: 12px;
+      background: var(--secondary);
+      border-left: 4px solid var(--primary);
+      font-style: italic;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; padding: 0; }
+      .search-box, .btn-print { display: none !important; }
+      #report-card { border: 2px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="emblem-placeholder">SCHOOL<br>EMBLEM</div>
+    <h1>Manarah Pre and Primary School</h1>
+    <p class="subtitle">Annual Examination Results Portal</p>
+  </div>
+
+  <div class="search-box">
+    <input type="number" id="regInput" placeholder="Enter Reg. No (e.g., 1 to 130)" min="1" max="130">
+    <button onclick="searchResult()">View Result</button>
+  </div>
+
+  <div id="errorMsg" class="error">Student Registration Number not found. Try 1, 2, or 3 for demo data.</div>
+
+  <div id="report-card">
+    <div class="student-info">
+      <div><strong>Student Name:</strong> <span id="stName"></span></div>
+      <div><strong>Registration No:</strong> <span id="stReg"></span></div>
+      <div><strong>Sex:</strong> <span id="stSex"></span></div>
+      <div><strong>Class Position:</strong> <span id="stPos"></span></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Marks (%)</th>
+          <th>Grade</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody id="marksBody"></tbody>
+    </table>
+
+    <div class="summary-grid">
+      <div class="summary-card">Total Marks<strong id="stTotal"></strong></div>
+      <div class="summary-card">Average<strong id="stAvg"></strong></div>
+      <div class="summary-card">Overall Grade<strong id="stGrade"></strong></div>
+      <div class="summary-card">Position<strong id="stPosBox"></strong></div>
+    </div>
+
+    <div class="comment-box">
+      <strong>Head Teacher's Comment:</strong> <span id="stComment"></span>
+    </div>
+
+    <div style="text-align: center;">
+      <button class="btn-print" onclick="window.print()">Print Report Card</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Sample database (Replace or expand up to 130 students from your Excel data)
+  const students = [
+    {
+      reg: 1,
+      name: "Amina Juma Hassan",
+      sex: "F",
+      scores: {
+        "Mathematics": 84,
+        "English": 88,
+        "Kiswahili": 91,
+        "Science & Tech": 79,
+        "Social Studies": 85,
+        "Civic & Moral": 90,
+        "Vocational Skills": 86
+      }
+    },
+    {
+      reg: 2,
+      name: "Baraka John Mushi",
+      sex: "M",
+      scores: {
+        "Mathematics": 65,
+        "English": 72,
+        "Kiswahili": 78,
+        "Science & Tech": 61,
+        "Social Studies": 69,
+        "Civic & Moral": 74,
+        "Vocational Skills": 70
+      }
+    },
+    {
+      reg: 3,
+      name: "Neema Peter Mwita",
+      sex: "F",
+      scores: {
+        "Mathematics": 34,
+        "English": 45,
+        "Kiswahili": 52,
+        "Science & Tech": 38,
+        "Social Studies": 41,
+        "Civic & Moral": 49,
+        "Vocational Skills": 55
+      }
+    }
+  ];
+
+  // Grading scale (NECTA Primary Standard A-E)
+  function getGradeInfo(mark) {
+    if (mark >= 81) return { grade: "A", remark: "Excellent", fail: false };
+    if (mark >= 61) return { grade: "B", remark: "Very Good", fail: false };
+    if (mark >= 41) return { grade: "C", remark: "Good", fail: false };
+    if (mark >= 21) return { grade: "D", remark: "Satisfactory", fail: true };
+    return { grade: "E", remark: "Fail", fail: true };
+  }
+
+  function getComment(grade) {
+    const comments = {
+      "A": "Outstanding performance! Keep up the great work.",
+      "B": "Very good effort. Aim even higher next term.",
+      "C": "Good progress, though more practice is needed in weak subjects.",
+      "D": "Below average. Needs extra remedial support and supervision.",
+      "E": "Poor performance. Parents are advised to meet the class teacher."
+    };
+    return comments[grade] || "";
+  }
+
+  // Pre-calculate totals, averages, and rankings
+  students.forEach(s => {
+    const vals = Object.values(s.scores);
+    s.total = vals.reduce((a, b) => a + b, 0);
+    s.avg = (s.total / vals.length).toFixed(1);
+    s.overallGrade = getGradeInfo(Math.round(s.avg)).grade;
+  });
+
+  students.sort((a, b) => b.total - a.total);
+  students.forEach((s, index) => {
+    s.position = `${index + 1} out of ${students.length}`;
+  });
+
+  function searchResult() {
+    const regNo = parseInt(document.getElementById("regInput").value);
+    const student = students.find(s => s.reg === regNo);
+    const reportCard = document.getElementById("report-card");
+    const errorMsg = document.getElementById("errorMsg");
+
+    if (!student) {
+      reportCard.style.display = "none";
+      errorMsg.style.display = "block";
+      return;
+    }
+
+    errorMsg.style.display = "none";
+    reportCard.style.display = "block";
+
+    const nameEl = document.getElementById("stName");
+    nameEl.textContent = student.name;
+    nameEl.className = student.sex === "F" ? "female" : "male";
+
+    document.getElementById("stReg").textContent = student.reg;
+    document.getElementById("stSex").textContent = student.sex === "F" ? "Female" : "Male";
+    document.getElementById("stPos").textContent = student.position;
+    document.getElementById("stPosBox").textContent = student.position.split(" ")[0];
+    document.getElementById("stTotal").textContent = student.total;
+    document.getElementById("stAvg").textContent = student.avg + "%";
+    document.getElementById("stGrade").textContent = student.overallGrade;
+    document.getElementById("stComment").textContent = getComment(student.overallGrade);
+
+    const tbody = document.getElementById("marksBody");
+    tbody.innerHTML = "";
+
+    for (const [subject, mark] of Object.entries(student.scores)) {
+      const info = getGradeInfo(mark);
+      const tr = document.createElement("tr");
+      if (info.fail) tr.className = "fail-row";
+      tr.innerHTML = `
+        <td>${subject}</td>
+        <td>${mark}</td>
+        <td>${info.grade}</td>
+        <td>${info.remark}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+</script>
+
+</body>
+</html>
